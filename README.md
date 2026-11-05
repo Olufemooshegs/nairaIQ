@@ -29,6 +29,11 @@ flowchart LR
 - `app/schemas/` - request and response validation
 - `alembic/` - database migrations
 
+## Database ERD
+
+See the [database entity relationship diagram](docs/database-erd.md) for the
+tables, keys, and relationships used by the backend.
+
 ## Run locally
 
 Requirements: Python 3.12+.
