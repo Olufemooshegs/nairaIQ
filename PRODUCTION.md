@@ -12,8 +12,6 @@ Production checklist — NairaIQ
   - `SECRET_KEY` = generate a secure random string (`python -c "import secrets; print(secrets.token_urlsafe(64))"`).
   - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (service role used only on server).
   - `SUPABASE_AVATAR_BUCKET` = `avatars` (default)
-- Frontend (Vercel env / dev):
-  - `VITE_API_BASE_URL` = https://api.yourdomain.com (backend public URL)
 
 3) Install & run migrations
 - Install dependencies: `pip install -r requirements.txt`.
@@ -36,23 +34,17 @@ Production checklist — NairaIQ
   - Fly: build a small image and deploy with `flyctl`.
 - Keep `SUPABASE_SERVICE_ROLE_KEY` and `SECRET_KEY` as protected secrets in the host.
 
-6) Frontend (Vercel)
-- Connect the `nairaiq_frontend` folder to Vercel.
-- Set `VITE_API_BASE_URL` env var on Vercel.
-- Build command: `npm run build`. Framework: Vite.
-- Ensure CORS on the backend allows only your frontend origin(s).
-
-7) CORS & security
-- In production, restrict allowed origins to your frontend host(s).
+6) CORS & security
+- If a separate client consumes the API, set `ALLOWED_ORIGINS` to its origin(s).
 - Use HTTPS everywhere.
 - Rotate `SECRET_KEY` and Supabase service role key if leaked.
 - Limit request sizes and apply rate limiting (at host or reverse-proxy level).
 
-8) Testing after deploy
+7) Testing after deploy
 - Run `scripts/test_onboarding_flow.py` and `scripts/test_profile_update.py` against the production API to sanity-check end-to-end flows.
-- Test avatar upload via the frontend and confirm avatar appears in the user's profile.
+- Test avatar upload through an API client and confirm the avatar appears in the user's profile.
 
-9) Helpful commands
+8) Helpful commands
 - Generate SECRET_KEY: `python -c "import secrets; print(secrets.token_urlsafe(64))"`
 - Run dev backend: `uvicorn app.main:app --reload --port 8000`
 - Run migrations locally: `DATABASE_URL=<dsn> alembic upgrade head`

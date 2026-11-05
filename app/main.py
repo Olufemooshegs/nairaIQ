@@ -1,7 +1,5 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
-from pathlib import Path
 import os
 
 from app.api.v1 import auth, onboarding, profile, analytics, scoring, dashboard, history, trends
@@ -10,20 +8,12 @@ from app.api.v1 import auth, onboarding, profile, analytics, scoring, dashboard,
 def create_app() -> FastAPI:
     app = FastAPI(title="NairaIQ Backend")
 
-    # Configure CORS for local development. Can be overridden by
-    # setting the ALLOWED_ORIGINS environment variable to a comma-separated list.
+    # Configure CORS through the ALLOWED_ORIGINS environment variable.
     allowed_origins_env = os.getenv("ALLOWED_ORIGINS")
     if allowed_origins_env:
         allowed_origins = [o.strip() for o in allowed_origins_env.split(",") if o.strip()]
     else:
-        allowed_origins = [
-            "http://localhost:5173",
-            "http://localhost:5174",
-            "http://localhost:3000",
-            "http://127.0.0.1:5173",
-            "http://127.0.0.1:5174",
-            "http://127.0.0.1:3000",
-        ]
+        allowed_origins = []
 
     app.add_middleware(
         CORSMiddleware,
@@ -33,7 +23,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
-    # Simple health endpoint for quick readiness checks from the frontend/dev tooling
+    # Simple health endpoint for readiness checks.
     @app.get("/health", tags=["health"])
     async def health():
         return {"status": "ok"}
@@ -51,11 +41,9 @@ def create_app() -> FastAPI:
     @app.on_event("startup")
     async def init_sqlite_db():
         try:
-            from app.db.session import engine, DATABASE_URL
+            from app.db.session import DATABASE_URL, initialize_database
             if "sqlite" in str(DATABASE_URL):
-                from app.db.models import Base
-                async with engine.begin() as conn:
-                    await conn.run_sync(Base.metadata.create_all)
+                await initialize_database()
         except Exception:
             # If anything goes wrong creating tables in dev, don't block startup
             pass
@@ -64,11 +52,3 @@ def create_app() -> FastAPI:
 
 
 app = create_app()
-
-# Serve built frontend (if present) so the backend can be deployed standalone.
-try:
-    client_dist = Path(__file__).resolve().parent.parent / "nairaiq_frontend" / "dist" / "client"
-    if client_dist.exists():
-        app.mount("/", StaticFiles(directory=str(client_dist), html=True), name="frontend")
-except Exception:
-    pass

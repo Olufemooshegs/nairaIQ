@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 import os
 from app.config import settings
 
@@ -13,10 +14,27 @@ if os.getenv("GITHUB_ACTIONS") == "true":
 else:
     DATABASE_URL = os.getenv("DATABASE_URL") or settings.DATABASE_URL
 
-engine = create_async_engine(DATABASE_URL, echo=False)
+if "sqlite" in DATABASE_URL:
+    engine = create_async_engine(
+        DATABASE_URL,
+        echo=False,
+        poolclass=StaticPool,
+        connect_args={"check_same_thread": False},
+    )
+else:
+    engine = create_async_engine(DATABASE_URL, echo=False)
+
 AsyncSessionLocal = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
 
+async def initialize_database():
+    from app.db.models import Base
+
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+
+
 async def get_db():
+    await initialize_database()
     async with AsyncSessionLocal() as session:
         yield session
