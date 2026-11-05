@@ -34,6 +34,11 @@ flowchart LR
 See the [database entity relationship diagram](docs/database-erd.md) for the
 tables, keys, and relationships used by the backend.
 
+## Financial Profile Workflow
+
+See the [financial profile generation workflow](docs/financial-profile-workflow.md)
+for the profile creation process.
+
 ## Run locally
 
 Requirements: Python 3.12+.
