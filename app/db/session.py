@@ -35,6 +35,7 @@ async def initialize_database():
 
 
 async def get_db():
-    await initialize_database()
+    if "sqlite" in DATABASE_URL:
+        await initialize_database()
     async with AsyncSessionLocal() as session:
         yield session
