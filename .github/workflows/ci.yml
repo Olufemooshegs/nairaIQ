@@ -62,6 +62,6 @@ jobs:
           alembic upgrade head
 
       - name: Run tests
-        run: pytest -q
+        run: python -m pytest -q
         env:
           DATABASE_URL: ${{ env.DATABASE_URL }}
